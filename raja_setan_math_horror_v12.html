@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090710">
+<title>Raja Setan — Math Horror</title>
+<style>
+:root{color-scheme:dark;--gold:#e8c77b;--purple:#a77be0;--red:#ff526b}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#090710;color:#f8f1ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{min-height:100svh;background:radial-gradient(ellipse at 50% 15%,#332044 0,#110d1c 42%,#08070d 100%);padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);display:flex;justify-content:center}
+button,input{font:inherit;touch-action:manipulation}
+button{cursor:pointer;-webkit-appearance:none;appearance:none;border:0;min-height:52px;border-radius:14px;font-weight:850;letter-spacing:.04em}
+button:active{transform:scale(.98);filter:brightness(1.15)}
+#app{width:min(100%,560px);min-height:100svh;display:flex;flex-direction:column;padding:12px 0 20px;position:relative;z-index:1}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:5px 2px 18px}
+.brand{font-size:11px;letter-spacing:.2em;color:var(--gold);font-weight:900}
+.pill{border:1px solid #ffffff30;background:#ffffff0c;border-radius:999px;padding:8px 11px;font-size:11px}
+.screen{display:none;flex:1}
+.screen.active{display:flex;flex-direction:column}
+.hero{margin:auto 0;text-align:center;padding:22px 14px}
+.icon{font-size:64px;filter:drop-shadow(0 0 20px #b05cff)}
+.kicker{font-size:10px;letter-spacing:.24em;color:var(--gold);font-weight:900}
+h1{font-size:clamp(38px,12vw,64px);line-height:.95;letter-spacing:.06em;margin:13px 0;text-shadow:0 0 35px #a85cff66}
+h2{margin:8px 0 12px;font-size:23px}
+p{font-size:14px;line-height:1.65;color:#c9bfd2}
+.note{font-size:11px;color:#998fa5}
+.primary{width:100%;margin-top:14px;background:linear-gradient(100deg,#7545a8,#bd8751);color:white;box-shadow:0 9px 28px #8b4fc444}
+.secondary{background:#ffffff10;border:1px solid #ffffff2a;color:#f2eafa;padding:0 12px;flex:1}
+.panel{margin:auto 0;background:#15111feF;border:1px solid #ffffff25;border-radius:22px;padding:18px;box-shadow:0 18px 65px #0008}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{font-size:11px;color:#aaa0b7}
+.progress{height:6px;background:#ffffff17;border-radius:99px;overflow:hidden;margin:12px 0 20px}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#8d55c9,var(--gold));transition:width .25s}
+#question{font-size:clamp(22px,7vw,32px);font-weight:900;text-align:center;margin:26px 0}
+#answer{width:100%;height:56px;background:#090710;border:1px solid #9b7ab866;border-radius:13px;color:white;text-align:center;font-size:23px;outline:none}
+#answer:focus{border-color:var(--gold)}
+#feedback{min-height:38px;text-align:center;font-size:12px;color:#c7bbd2;line-height:1.5;padding-top:10px}
+.tools{display:flex;gap:8px;margin-top:10px}
+.tools button{font-size:10px;min-height:44px}
+#scare{display:none;position:fixed;inset:0;z-index:10;background:#17050c;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
+#scare.show{display:flex;animation:flash .35s 2}
+@keyframes flash{50%{background:#741528}}
+#ghost{font-size:clamp(100px,45vw,230px);filter:drop-shadow(0 0 24px red);animation:pop .5s ease-out}
+@keyframes pop{from{transform:scale(.05)}to{transform:scale(1)}}
+#scareText{font-size:27px;color:#ff7183;font-weight:1000;letter-spacing:.16em}
+#overlay{display:none;position:fixed;inset:0;z-index:20;background:#05040beF;align-items:center;justify-content:center;padding:20px}
+#overlay.show{display:flex}
+.dialog{width:min(100%,430px);background:#171221;border:1px solid #ffffff30;border-radius:22px;padding:24px;text-align:center}
+#toast{position:fixed;z-index:30;top:calc(env(safe-area-inset-top) + 12px);left:50%;transform:translateX(-50%);display:none;background:#241b30;border:1px solid #ffffff35;border-radius:99px;padding:10px 14px;font-size:12px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div class="brand">☾ RAJA SETAN · MATH HORROR</div><div class="pill" id="levelTag">LEVEL 1 / 20</div></header>
+
+<section class="screen active" id="home">
+ <div class="hero">
+  <div class="icon">🕯️</div><div class="kicker">UJIAN DARI ALAM LAIN</div>
+  <h1>RAJA<br>SETAN</h1>
+  <p>Taklukkan 20 tingkat matematika, dari hitungan dasar hingga soal bergaya olimpiade. Jawaban salah akan membangunkan penghuni tempat ini…</p>
+  <button class="primary" id="startBtn">MASUK KE KAWASAN TERLARANG</button>
+  <p class="note">Jumpscare singkat dan non-grafis. Mode tenang tersedia di dalam game.</p>
+ </div>
+</section>
+
+<section class="screen" id="play">
+ <div class="panel">
+  <div class="row"><span class="kicker" id="chapter">GERBANG KUBURAN</span><span class="muted" id="difficulty">PEMULA</span></div>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="row"><span class="muted">✦ Tantangan matematika</span><span class="muted" id="streak">🔥 0 beruntun</span></div>
+  <div id="question">18 + 27 = ?</div>
+  <input id="answer" type="text" inputmode="decimal" autocomplete="off" placeholder="Ketik jawabanmu">
+  <button class="primary" id="submitBtn">JAWAB SEKARANG</button>
+  <div id="feedback" aria-live="polite">Jawab benar untuk membuka gerbang berikutnya.</div>
+  <div class="tools">
+   <button class="secondary" id="hintBtn">PETUNJUK</button>
+   <button class="secondary" id="pauseBtn">JEDA</button>
+   <button class="secondary" id="quietBtn">MODE TENANG: OFF</button>
+  </div>
+  <button class="secondary" id="soundBtn" style="width:100%;margin-top:8px">♫ SUARA: ON</button>
+ </div>
+</section>
+</div>
+
+<div id="scare"><div id="ghost">👻</div><div id="scareText">POCONG · SALAH!</div></div>
+<div id="overlay"><div class="dialog"><div class="icon" id="dialogIcon">⏸️</div><h2 id="dialogTitle">Permainan dijeda</h2><p id="dialogText">Istirahat sebentar.</p><button class="primary" id="dialogBtn">LANJUTKAN</button></div></div>
+<div id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+const el=id=>document.getElementById(id);
+const chapters=["GERBANG KUBURAN","LORONG BERKABUT","SUMUR TUA","RUMAH KOSONG","HUTAN LARANGAN","PINTU TERKUNCI","RUANG RITUAL","JEMBATAN KABUT","MENARA JAM","KUIL TERLUPAKAN","KORIDOR BAYANGAN","RUANG CERMIN","TANGGA TERLARANG","KOTA TERKUTUK","BALAI ARWAH","PINTU DIMENSI","ISTANA KELAM","TAKHTA BAYANGAN","UJIAN TERAKHIR","SINGGASANA RAJA"];
+const difficulty=["PEMULA","PEMULA","PEMULA","DASAR","DASAR","MENENGAH","MENENGAH","MENENGAH","MENENGAH","LANJUTAN","LANJUTAN","LANJUTAN","OLIMPIADE","OLIMPIADE","OLIMPIADE","OLIMPIADE","OLIMPIADE","OLIMPIADE","ELIT","FINAL BOSS"];
+const qs=[
+["18 + 27",45,"Jumlahkan puluhan dan satuan."],["84 − 39",45,"Kurangi 40, lalu tambahkan 1."],["12 × 7",84,"Gunakan 10 × 7 + 2 × 7."],["144 ÷ 12",12,"12 × berapa = 144?"],["3/4 dari 120",90,"Ubah menjadi 120 × 3 ÷ 4."],["25% dari 360",90,"25% sama dengan seperempat."],["Jika 3x + 5 = 26, x",7,"Pindahkan 5, lalu bagi 3."],["Sederhanakan rasio 42 : 56. Nilai pertama",3,"Bagi kedua bilangan dengan FPB-nya."],["Luas segitiga alas 14 dan tinggi 9",63,"Luas = ½ × alas × tinggi."],["Jika 2^x = 128, x",7,"128 adalah pangkat berapa dari 2?"],["Rata-rata 6, 8, 11, 15, dan x adalah 10. x",10,"Jumlah lima data harus 50."],["Peluang dadu fair muncul bilangan prima dalam persen",50,"Bilangan prima pada dadu: 2, 3, 5."],["Cara memilih 2 orang dari 6 orang",15,"Gunakan kombinasi 6 pilih 2."],["Bilangan dua digit: jumlah digit 11, puluhan 3 lebih besar dari satuan. Bilangannya",74,"Misalkan satuan u, puluhan u+3."],["Jika x + 1/x = 3, nilai x² + 1/x²",7,"Kuadratkan persamaan: 9 = x² + 2 + 1/x²."],["Banyak diagonal pada segi-12",54,"Rumus diagonal: n(n−3)/2."],["Bilangan positif terkecil bersisa 2 saat dibagi 5 dan 3 saat dibagi 7",17,"Coba 2, 7, 12, 17, ... lalu cek modulo 7."],["Jika a+b=10 dan ab=21, nilai a²+b²",58,"a²+b² = (a+b)² − 2ab."],["Bilangan 3 digit berbeda dari 1,2,3,4,5 tanpa pengulangan",60,"Ada 5 pilihan ratusan, 4 puluhan, 3 satuan."],["Nilai minimum x²−6x+13 untuk x real",4,"Lengkapi kuadrat: (x−3)² + 4."]
+];
+let level=0,streak=0,quiet=false,sound=true,started=false,locked=false,paused=false;
+function toast(msg){el("toast").textContent=msg;el("toast").style.display="block";setTimeout(()=>el("toast").style.display="none",1800)}
+function beep(freq){if(!sound)return;try{let C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c=new C(),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.connect(g);g.connect(c.destination);g.gain.value=.04;o.start();g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.16);o.stop(c.currentTime+.17);o.onended=()=>c.close()}catch(e){}}
+function showScreen(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));el(id).classList.add("active")}
+function render(){let q=qs[level];el("levelTag").textContent="LEVEL "+(level+1)+" / 20";el("chapter").textContent=chapters[level];el("difficulty").textContent=difficulty[level];el("bar").style.width=(level/20*100)+"%";el("question").textContent=q[0]+" = ?";el("answer").value="";el("feedback").textContent="Jawab benar untuk membuka gerbang berikutnya.";el("streak").textContent="🔥 "+streak+" beruntun"}
+function dialog(icon,title,txt,btn,callback){el("dialogIcon").textContent=icon;el("dialogTitle").textContent=title;el("dialogText").textContent=txt;el("dialogBtn").textContent=btn;el("overlay").classList.add("show");el("dialogBtn").onclick=function(){el("overlay").classList.remove("show");if(callback)callback()}}
+function jumpscare(){if(quiet){toast("Mode tenang aktif — tanpa jumpscare.");return}let faces=["👻","👹","💀","🧟","🕷️"],names=["POCONG","KUNTILANAK","PENUNGGU LORONG","PENJAGA SUMUR","ARWAH TUA"],i=Math.floor(Math.random()*faces.length);el("ghost").textContent=faces[i];el("scareText").textContent=names[i]+" · SALAH!";el("scare").classList.add("show");if(navigator.vibrate)navigator.vibrate(120);setTimeout(()=>el("scare").classList.remove("show"),1050)}
+function submit(){if(!started||locked||paused)return;let raw=el("answer").value.trim().replace(",",".");if(!raw){el("feedback").textContent="Isi jawabanmu dulu.";return}let n=Number(raw);if(!Number.isFinite(n)){el("feedback").textContent="Masukkan angka yang valid.";return}if(Math.abs(n-qs[level][1])<1e-9){locked=true;streak++;beep(650);el("feedback").innerHTML='<b style="color:#8be0b0">BENAR!</b> Gerbang terbuka. '+qs[level][2];el("streak").textContent="🔥 "+streak+" beruntun";el("bar").style.width=((level+1)/20*100)+"%";setTimeout(()=>{level++;locked=false;if(level===20){showScreen("home");dialog("👑","RAJA SETAN","Kamu menaklukkan 20 ujian. Singgasana alam gaib kini milikmu!","MAIN LAGI",()=>{level=0;streak=0;render();showScreen("play")})}else{render();toast("LEVEL NAIK · "+(level+1))}},850)}else{streak=0;el("streak").textContent="🔥 0 beruntun";el("feedback").innerHTML='<b style="color:#ff7183">BELUM TEPAT.</b> Coba lagi.';jumpscare()}}
+el("startBtn").addEventListener("click",()=>{started=true;level=0;streak=0;render();showScreen("play");beep(260);});
+el("submitBtn").addEventListener("click",submit);
+el("answer").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submit()}});
+el("hintBtn").addEventListener("click",()=>{if(started)el("feedback").textContent="PETUNJUK: "+qs[level][2]});
+el("pauseBtn").addEventListener("click",()=>{if(!started)return;paused=true;dialog("⏸️","PERMAINAN DIJEDA","Istirahat sebentar. Gerbang akan menunggu.","LANJUTKAN",()=>{paused=false})});
+el("quietBtn").addEventListener("click",()=>{quiet=!quiet;el("quietBtn").textContent="MODE TENANG: "+(quiet?"ON":"OFF");toast(quiet?"Jumpscare dimatikan.":"Jumpscare diaktifkan.")});
+el("soundBtn").addEventListener("click",()=>{sound=!sound;el("soundBtn").textContent="♫ SUARA: "+(sound?"ON":"OFF");if(sound)beep(500)});
+})();
+</script>
+</body>
+</html>
